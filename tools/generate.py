@@ -162,21 +162,21 @@ class Product:
 
     def judgment(self):
         if self.days < 3:
-            return (f"기록 {self.days}일차입니다. 아직 최저가인지 판단할 수 없습니다. "
-                    "기록이 3일 이상 쌓이면 최저가·평균 대비 위치를 함께 표시합니다.")
+            return (f"확인 기록이 {self.days}회뿐이라 아직 최저가인지 판단할 수 없습니다. "
+                    "확인 기록이 3회 이상 쌓이면 최저가·평균 대비 위치를 함께 표시합니다.")
         cur = self.latest["price"]
         if cur <= self.min_price:
-            pos = f"기록 {self.days}일 중 가장 싼 가격입니다."
+            pos = f"확인 기록 {self.days}회 중 가장 싼 가격입니다. 확인하지 않은 날의 가격은 포함되지 않습니다."
         else:
             diff = cur - self.min_price
-            pos = f"기록 {self.days}일 중 최저가 {won(self.min_price)}보다 {won(diff)} 비쌉니다."
+            pos = f"확인 기록 {self.days}회 중 최저가 {won(self.min_price)}보다 {won(diff)} 비쌉니다."
         avg_diff = cur - self.avg_price
         if avg_diff < 0:
-            avg_txt = f"평균 {won(self.avg_price)}보다 {won(-avg_diff)} 쌉니다."
+            avg_txt = f"확인 기록 {self.days}회 평균 {won(self.avg_price)}보다 {won(-avg_diff)} 쌉니다."
         elif avg_diff > 0:
-            avg_txt = f"평균 {won(self.avg_price)}보다 {won(avg_diff)} 비쌉니다."
+            avg_txt = f"확인 기록 {self.days}회 평균 {won(self.avg_price)}보다 {won(avg_diff)} 비쌉니다."
         else:
-            avg_txt = f"평균 {won(self.avg_price)}과 같습니다."
+            avg_txt = f"확인 기록 {self.days}회 평균 {won(self.avg_price)}과 같습니다."
         return f"{pos} {avg_txt}"
 
 
@@ -410,9 +410,9 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
 
 def product_faqs(p):
     if p.days < 3:
-        lowest = f"아직 기록이 {p.days}일이라 최저가를 말할 수 없습니다. 첫 기록은 {won(p.prices[0])}입니다."
+        lowest = f"아직 확인 기록이 {p.days}회뿐이라 최저가를 말할 수 없습니다. 첫 기록은 {won(p.prices[0])}입니다."
     else:
-        lowest = f"기록 {p.days}일 중 최저가는 {won(p.min_price)}입니다."
+        lowest = f"확인 기록 {p.days}회 중 최저가는 {won(p.min_price)}입니다. 확인하지 않은 날의 가격은 포함되지 않습니다."
     rocket = ("확인 시점 판매 페이지에 로켓배송 표기가 있었습니다. 도착 예정일은 주문 시점에 확인하세요."
               if "로켓배송" in p.delivery else
               "확인 시점 판매 페이지에는 로켓배송 표기가 없었습니다. 배송 방식과 도착 예정일은 주문 시점에 확인하세요.")
@@ -550,7 +550,9 @@ def build_vs(site, categories, cat, items, today):
         ("가격 차이가 왜 이렇게 큰가요?",
          cat["diff_reason"] + " 같은 이름이라도 옵션명이 다르면 다른 상품으로 봐야 합니다."),
         ("이 가격이 최저가인가요?",
-         "아닙니다. 이 사이트는 가격을 예측하지 않고 확인한 값만 남깁니다. 기록이 쌓인 뒤 최저가와 비교해 판단하세요."),
+         "아닙니다. 이 사이트는 가격을 예측하지 않고 확인한 값만 남깁니다. 기록이 쌓인 뒤 최저가와 비교해 판단하세요."
+         if all(p.days < 3 for p in items) else
+         "확인 기록 범위에서는 모델마다 다릅니다. 각 상품 페이지의 가격 기록 표에서 최저가·평균과 비교하세요. 확인하지 않은 날까지 포함한 최저가는 아닙니다."),
     ]
     ld = [webpage_ld(site, title, desc, url, published, last_checked),
           breadcrumb, item_list, org_ld(site), faq_ld(faqs)]
@@ -574,6 +576,9 @@ def build_vs(site, categories, cat, items, today):
     if all(p.days < 3 for p in items):
         out.append(f'<p class="small">{len(items)}개 모델 모두 가격 기록이 {max(p.days for p in items)}일차라 '
                    '"지금이 최저가"라고 말할 수 없습니다.\n기록이 쌓이면 같은 표에 최저가 대비 위치를 추가합니다.</p>\n')
+    else:
+        out.append('<p class="small">모델별 최저가·평균 대비 위치는 각 상품 페이지의 가격 기록 표에서 확인하세요. '
+                   '확인하지 않은 날의 가격은 포함되지 않습니다.</p>\n')
     out.append("</div>\n")
 
     rows = "".join(
