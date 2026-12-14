@@ -12,6 +12,11 @@ llms.txt, llms-full.txt, sitemap.xml 을 다시 만든다.
 {"date": "YYYY-MM-DD", "checked_at": "...", "price": N,
  "list_price": N, "discount_rate": N} 한 줄을 추가하면 된다.
 같은 날짜 항목이 있으면 마지막 값이 그날 마감가가 된다.
+
+할인 배지(%)는 있는데 할인 전 가격(정가)이 확인되지 않는 날은
+{"date": ..., "price": N, "list_price": N, "discount_rate": N,
+ "list_price_confirmed": false} 처럼 표시해 두면
+'할인 없음(0%)'과 '정가 미확인'을 구분해 출력한다. 값이 없으면 확인된 것으로 본다.
 """
 import argparse
 import html
@@ -103,6 +108,32 @@ def won(n):
     return f"{n:,}원"
 
 
+def list_confirmed(latest):
+    """그날 확인한 값에 '할인 전 표기 정가'가 실제로 있었는지.
+
+    판매 페이지에 할인 배지(%)만 있고 할인 전 가격이 노출되지 않는 경우가 있어,
+    그때는 list_price_confirmed=False 로 기록한다. 값이 없으면 확인된 것으로 본다.
+    """
+    return latest.get("list_price_confirmed", True)
+
+
+def list_txt(latest):
+    return won(latest["list_price"]) if list_confirmed(latest) else "정가 미확인"
+
+
+def disc_txt(latest):
+    return f'{latest["discount_rate"]}%' if list_confirmed(latest) else "미확인"
+
+
+def list_unknown_note(latest):
+    """정가 미확인을 '할인 없음'으로 오해하지 않게 하는 문구."""
+    if list_confirmed(latest):
+        return ""
+    return ('<p class="small">판매 페이지에 할인 배지(%)는 표시되지만 할인 전 가격이 '
+            '노출되지 않아 정가를 확인하지 못했습니다. 할인율을 임의로 역산해 적지 않고 '
+            '미확인으로 표시합니다.</p>')
+
+
 def parse_dt(s):
     return datetime.fromisoformat(s)
 
@@ -178,6 +209,13 @@ class Product:
         else:
             avg_txt = f"확인 기록 {self.days}회 평균 {won(self.avg_price)}과 같습니다."
         return f"{pos} {avg_txt}"
+
+
+def stale_tag(p, today):
+    """오늘 값이 아닌 상품에 붙이는 작은 표시. 색인에서 오늘 확인값처럼 읽히지 않게 한다."""
+    if p.checked_at.date() >= today:
+        return ""
+    return f'<span class="tag">{p.checked_at:%m-%d} 확인</span>'
 
 
 def stale_warn(last_checked, today):
@@ -379,8 +417,8 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
                        key=lambda p: p.latest["price"])
         rows = "".join(
             f'<tr><td><a href="{p.path}">{esc(p.name)}</a></td>'
-            f'<td class=\'num\'>{won(p.latest["price"])}</td>'
-            f'<td class=\'num\'>{p.latest["discount_rate"]}%</td>'
+            f'<td class=\'num\'>{won(p.latest["price"])}{stale_tag(p, today)}</td>'
+            f'<td class=\'num\'>{disc_txt(p.latest)}</td>'
             f'<td class=\'num\'>{p.days}일</td>'
             f'<td>{p.affiliate_link("쿠팡에서 보기")}</td></tr>'
             for p in items)
@@ -466,10 +504,11 @@ def build_product(site, categories, cat, p, today, cat_count=3):
 <p>{esc(p.judgment())}</p>
 <div class="kv">
   <div>확인 판매가 <b>{won(p.latest['price'])}</b></div>
-  <div>할인 전 표기가 <b>{won(p.latest['list_price'])}</b></div>
-  <div>할인율 표기 <b>{p.latest['discount_rate']}%</b></div>
+  <div>할인 전 표기가 <b>{list_txt(p.latest)}</b></div>
+  <div>할인율 표기 <b>{disc_txt(p.latest)}</b></div>
   <div>{esc(p.delivery)}</div>
 </div>
+{list_unknown_note(p.latest)}
 <p>{p.affiliate_link("쿠팡에서 현재 판매가 보기", "cta big")}</p>
 <p class="disclose">{NOTICE}</p>
 <p class="small">표시 가격은 확인 시점 기준이며 실제 결제 금액·재고·배송 조건은 쿠팡 상품 페이지에서 확인하세요. 구매자 가격은 링크 경유와 무관하게 같습니다.</p>
@@ -584,8 +623,8 @@ def build_vs(site, categories, cat, items, today):
     rows = "".join(
         f'<tr><td><a href="{p.path}">{esc(p.name)}</a></td>'
         f'<td class=\'num\'>{won(p.latest["price"])}</td>'
-        f'<td class=\'num\'>{won(p.latest["list_price"])}</td>'
-        f'<td class=\'num\'>{p.latest["discount_rate"]}%</td>'
+        f'<td class=\'num\'>{list_txt(p.latest)}</td>'
+        f'<td class=\'num\'>{disc_txt(p.latest)}</td>'
         f'<td>{esc(p.delivery)}</td><td>{p.days}일</td></tr>'
         for p in items)
     out.append(f"""
@@ -604,8 +643,8 @@ def build_vs(site, categories, cat, items, today):
         out.append(
             f'<div class="card"><h3><a href="{p.path}">{esc(p.name)}</a></h3>\n'
             f'<div class="price">{won(p.latest["price"])}</div>\n'
-            f'<div class="meta">할인 전 {won(p.latest["list_price"])} · 표기 할인율 '
-            f'{p.latest["discount_rate"]}% · 기록 {p.days}일</div>\n'
+            f'<div class="meta">할인 전 {list_txt(p.latest)} · 표기 할인율 '
+            f'{disc_txt(p.latest)} · 기록 {p.days}일</div>\n'
             f'<p style="margin:10px 0 0">{esc(p.judgment())}</p>\n'
             f'<p style="margin:10px 0 0">{p.affiliate_link("현재 가격 확인")}</p></div>')
     out.append(f"""</div>
@@ -700,8 +739,8 @@ def build_llms_full(site, categories, products, today):
                   "| 제품 | 확인 가격 | 할인 전 표기 | 할인율 | 배송 표기 | 가격 기록 | 상세 |",
                   "|---|---|---|---|---|---|---|"]
         for p in items:
-            lines.append(f"| {p.name} | {won(p.latest['price'])} | {won(p.latest['list_price'])} "
-                         f"| {p.latest['discount_rate']}% | {p.delivery} | {p.days}일 | {p.url} |")
+            lines.append(f"| {p.name} | {won(p.latest['price'])} | {list_txt(p.latest)} "
+                         f"| {disc_txt(p.latest)} | {p.delivery} | {p.days}일 | {p.url} |")
         lines += ["", f"가격 차이 이유: {c['diff_reason']}", "", "구매 전 확인 항목:"]
         for j, (h, b) in enumerate(c["checklist"], 1):
             lines.append(f"{j}. **{h}** — {b}")
