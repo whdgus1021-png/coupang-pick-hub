@@ -172,6 +172,13 @@
      "price": 1529000,
      "list_price": 1529000,
      "discount_rate": 0
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
+     "price": 961400,
+     "list_price": 1970000,
+     "discount_rate": 51
     }
    ],
    "item_id": 28917968876,
@@ -230,6 +237,13 @@
      "price": 1269000,
      "list_price": 1410000,
      "discount_rate": 10
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
+     "price": 1142100,
+     "list_price": 1410000,
+     "discount_rate": 19
     }
    ],
    "item_id": 28592160155,
@@ -288,6 +302,13 @@
      "price": 1590000,
      "list_price": 1890000,
      "discount_rate": 16
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
+     "price": 1568420,
+     "list_price": 1890000,
+     "discount_rate": 17
     }
    ],
    "item_id": 27775039726,
@@ -397,6 +418,13 @@
      "price": 1126020,
      "list_price": 1126020,
      "discount_rate": 0
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
+     "price": 1126020,
+     "list_price": 1126020,
+     "discount_rate": 0
     }
    ],
    "item_id": 29206582336,
@@ -455,6 +483,13 @@
      "price": 1275240,
      "list_price": 1275240,
      "discount_rate": 0
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
+     "price": 1275240,
+     "list_price": 1275240,
+     "discount_rate": 0
     }
    ],
    "item_id": 27479813418,
@@ -482,6 +517,13 @@
     {
      "date": "2026-12-13",
      "checked_at": "2026-12-13T09:16:00+09:00",
+     "price": 99000,
+     "list_price": 169000,
+     "discount_rate": 41
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
      "price": 99000,
      "list_price": 169000,
      "discount_rate": 41
@@ -598,6 +640,13 @@
     {
      "date": "2026-12-17",
      "checked_at": "2026-12-17T09:21:00+09:00",
+     "price": 199000,
+     "list_price": 300000,
+     "discount_rate": 34
+    },
+    {
+     "date": "2026-12-18",
+     "checked_at": "2026-12-18T09:14:00+09:00",
      "price": 199000,
      "list_price": 300000,
      "discount_rate": 34
