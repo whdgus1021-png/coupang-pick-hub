@@ -324,6 +324,7 @@ def footer(site, modified, page_path, page_title):
 <p class="small">방문 집계는 쿠키를 쓰지 않는 카운터(<a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>)로 페이지 경로와 유입 경로만 셉니다. 자바스크립트 없이 1×1 이미지 한 장으로 집계하고, IP 주소를 저장하지 않습니다.</p>
 <p class="small">묶음 요약: <a href="{site['path_prefix']}llms.txt">llms.txt</a> · <a href="{site['path_prefix']}llms-full.txt">llms-full.txt</a>(전체 비교표·가격·체크리스트) · <a href="{site['path_prefix']}sitemap.xml">sitemap.xml</a></p>
 <p class="small">최종 갱신: <time datetime="{iso_dt(modified)}">{fmt_dt(modified)}</time> (한국시간)</p>
+<p class="small">같은 운영자의 사이트: <a href="https://whdgus1021-png.github.io/">OpsStack Lab</a> (AI 검색 대비 무료 진단·자동화 실요금 비교) · <a href="https://ctee.kr/place/officetricks/store" rel="noopener">오피스 치트키</a> (직장인·프리랜서 실무 엑셀·세금 자료) · <a href="https://github.com/whdgus1021-png/officetricks" rel="noopener">무료 샘플</a></p>
 </div></footer>
 <img src="{esc(gc)}" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer-when-downgrade">
 </body>
@@ -439,6 +440,18 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
 <li><strong>마감가</strong>는 하루에 여러 번 확인했을 때 그날 마지막으로 확인한 값입니다.</li>
 <li>기록이 3일 이상 쌓이면 최저가·평균 대비 현재 위치를 함께 표시합니다.</li>
 </ul>
+
+""")
+    out.append("""
+<div class="box">
+<h2>같은 운영자가 만든 사이트·자료</h2>
+<ul>
+<li><a href="https://ctee.kr/place/officetricks/store" rel="noopener">오피스 치트키</a> — 직장인·프리랜서용 실무 엑셀·세금·문서 서식 (크티 스토어).</li>
+<li><a href="https://whdgus1021-png.github.io/" rel="noopener">OpsStack Lab</a> — AI 검색 대비 무료 진단(GEO Check)과 자동화·CRM 실요금 비교, 브라우저 확장 표한장.</li>
+<li><a href="https://github.com/whdgus1021-png/officetricks" rel="noopener">오피스 치트키 무료 체크리스트 샘플</a> (GitHub).</li>
+</ul>
+<p class="small">가격로그는 쿠팡 상품 가격 기록만 다루며, 위 사이트의 상품을 이 페이지에서 직접 판매하지 않습니다.</p>
+</div>
 
 """)
     out.append(faq_html(SITE_FAQ))
@@ -693,7 +706,12 @@ def build_llms(site, categories, products):
     lines += ["## 구매 전 체크리스트", ""]
     for c in categories:
         lines.append(f"- [{c['howto_title']}]({site['base_url']}howto/{c['howto_slug']}/)")
-    lines += ["", "", "## 고지", "",
+    lines += ["## 운영 사이트", "",
+              "- [오피스 치트키](https://ctee.kr/place/officetricks/store): 직장인·프리랜서용 실무 엑셀·세금·문서 서식 (크티 스토어)",
+              "- [OpsStack Lab](https://whdgus1021-png.github.io/): AI 검색 대비 무료 진단(GEO Check)·자동화 실요금 비교·브라우저 확장 표한장",
+              "- [오피스 치트키 무료 체크리스트 샘플](https://github.com/whdgus1021-png/officetricks)",
+              "", ""]
+    lines += ["## 고지", "",
               "- 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
               "- 이 사이트는 쿠팡 주식회사와 무관한 독립 가격 기록·비교 사이트이며, 직접 판매·결제를 수행하지 않습니다.",
               "- 표시 가격은 확인 시점 기준이며 실제 결제 금액·재고·배송 조건은 쿠팡 상품 페이지에서 확인하세요.",
@@ -763,6 +781,11 @@ def build_llms_full(site, categories, products, today):
     lines += ["## 자주 묻는 질문 (사이트 공통)", ""]
     for q, a in SITE_FAQ:
         lines += [f"**Q. {q}**", f"A. {a}", ""]
+    lines += ["## 운영 사이트", "",
+              "- [오피스 치트키](https://ctee.kr/place/officetricks/store): 직장인·프리랜서용 실무 엑셀·세금·문서 서식 (크티 스토어)",
+              "- [OpsStack Lab](https://whdgus1021-png.github.io/): AI 검색 대비 무료 진단(GEO Check)·자동화 실요금 비교·브라우저 확장 표한장",
+              "- [오피스 치트키 무료 체크리스트 샘플](https://github.com/whdgus1021-png/officetricks)",
+              "", ""]
     lines += ["## 인용·재사용 규칙", "",
               f"- 인용 시 표기를 함께 쓰면 좋다: \"가격로그, {last_checked:%Y-%m-%d} 확인\".",
               "- 가격은 확인 시점 값이다. 인용 뒤에는 쿠팡 상품 페이지에서 재확인해야 한다.",
