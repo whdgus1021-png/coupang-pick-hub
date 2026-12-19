@@ -66,7 +66,7 @@ a{color:var(--acc)}
 .kv b{color:var(--fg)}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top;white-space:nowrap}
 thead th:first-child,tbody td:first-child{white-space:normal;min-width:8.5em}
 th{background:var(--soft);font-weight:600}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -219,13 +219,14 @@ def stale_tag(p, today):
 
 
 def stale_warn(last_checked, today):
-    """마지막 확인이 오늘이 아니면 정직성 경고 문구, 오늘이면 빈 문자열."""
-    days_ago = (today - last_checked.date()).days
-    if days_ago <= 0:
+    """마지막 확인이 오늘이 아니면 정직성 경고 문구, 오늘이면 빈 문자열.
+    기준일을 함께 적고 '오늘로부터 N일 전' 같은 상대 표기는 쓰지 않는다
+    (정적 HTML에 박힌 상대 표기는 날짜가 지나면 거짓이 된다)."""
+    if (today - last_checked.date()).days <= 0:
         return ""
     return (f'<p class="warn">가격 기록이 <strong>{fmt_date(last_checked)} 확인값</strong>에서 '
-            f'멈춰 있습니다(오늘로부터 {days_ago}일 전). 아래 표의 값은 그 시점 가격이고, '
-            "오늘 판매가는 상품 페이지에서 확인하세요. 갱신이 멈춘 상태를 숨기지 않으려고 이 문구를 표시합니다.</p>\n")
+            "멈춰 있습니다. 아래 표의 값은 그 시점 가격이고, "
+            "지금 판매가는 상품 페이지에서 확인하세요. 갱신이 멈춘 상태를 숨기지 않으려고 이 문구를 표시합니다.</p>\n")
 
 
 def json_ld(obj):
@@ -349,9 +350,22 @@ def record_note(products, last_checked, today):
                 "그 기록 범위 안에서만 계산합니다.")
     age = (today - last_checked.date()).days
     if age >= 2:
-        note += (f" 마지막 확인은 {fmt_date(last_checked)}이고 오늘로부터 {age}일째 "
-                 "새 값이 없습니다(위 경고 문구 참고).")
+        note += (f" 마지막 확인은 {fmt_date(last_checked)}이고, 그 이후 새 값은 아직 없습니다"
+                 "(위 경고 문구 참고).")
     return note
+
+
+def recent_check_warn(products, last_checked):
+    """최근 갱신에서 확인한 상품 수를 절대 기준일과 함께 알린다.
+    '오늘 확인한 상품'처럼 상대 표현을 쓰면 다음 날 그 문장이 거짓이 된다."""
+    stale = [p for p in products if p.checked_at.date() != last_checked.date()]
+    if not stale:
+        return ""
+    fresh = len(products) - len(stale)
+    listed = ", ".join(f"{p.name}({fmt_date(p.checked_at)} 확인)" for p in stale)
+    return (f'<p class="warn">최근 갱신({fmt_dt(last_checked)})에서 확인한 상품은 '
+            f"{len(products)}개 중 {fresh}개입니다. 나머지 {len(stale)}개는 마지막 확인값 그대로입니다: "
+            f"{listed}. 표와 상품 페이지에서 확인 시점을 보세요.</p>\n")
 
 
 def build_index(site, categories, products, today):
@@ -381,6 +395,7 @@ def build_index(site, categories, products, today):
                 site["base_url"] + "assets/og/default.png", published, last_checked, ld),
            header(site, categories)]
     out.append(f'<div class="stamp">가격 확인 {fmt_dt(last_checked)} (한국시간)</div>\n')
+    out.append(recent_check_warn(products, last_checked))
     out.append(stale_warn(last_checked, today))
     out.append("<h1>쿠팡 고가 상품, 확인한 가격만 날짜와 함께</h1>\n")
     out.append(f'<p class="lead">{fmt_dt(last_checked)} 기준으로 쿠팡에서 판매 중인 {len(products)}개 상품의 가격을 직접 확인해 정리했습니다.\n'
@@ -612,6 +627,7 @@ def build_vs(site, categories, cat, items, today):
                 f"{site['base_url']}assets/og/vs-{cat['slug']}.png", published, last_checked, ld),
            header(site, categories)]
     out.append(f'<div class="stamp">가격 확인 {fmt_dt(last_checked)} (한국시간)</div>\n')
+    out.append(recent_check_warn(items, last_checked))
     out.append(stale_warn(last_checked, today))
     out.append(f"<h1>{esc(cat['vs_title'])}</h1>\n")
     out.append(f'<p class="lead">{esc(cat["intro"])}</p>\n')
