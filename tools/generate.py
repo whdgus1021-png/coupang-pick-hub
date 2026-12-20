@@ -323,8 +323,8 @@ def footer(site, modified, page_path, page_title):
 <p class="small">이 사이트는 <strong>쿠팡 주식회사 및 쿠팡파트너스와 무관한 독립 가격 기록·비교 사이트</strong>입니다. 상품 판매·결제·배송·반품은 모두 쿠팡에서 이루어지며, 이 사이트는 직접 판매나 결제를 수행하지 않습니다.
 쿠팡의 로고·상품 이미지·상세페이지를 복제하지 않으며, 쿠팡 웹페이지를 크롤링하지 않습니다. 회원가입·개인정보 입력 폼이 없고 방문자의 개인정보를 수집하지 않습니다.</p>
 <p class="small">방문 집계는 쿠키를 쓰지 않는 카운터(<a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>)로 페이지 경로와 유입 경로만 셉니다. 자바스크립트 없이 1×1 이미지 한 장으로 집계하고, IP 주소를 저장하지 않습니다.</p>
-<p class="small">묶음 요약: <a href="{site['path_prefix']}llms.txt">llms.txt</a> · <a href="{site['path_prefix']}llms-full.txt">llms-full.txt</a>(전체 비교표·가격·체크리스트) · <a href="{site['path_prefix']}sitemap.xml">sitemap.xml</a></p>
-<p class="small">최종 갱신: <time datetime="{iso_dt(modified)}">{fmt_dt(modified)}</time> (한국시간)</p>
+<p class="small">묶음 요약: <a href="{site['path_prefix']}llms.txt">llms.txt</a> · <a href="{site['path_prefix']}llms-full.txt">llms-full.txt</a>(전체 비교표·가격·체크리스트) · <a href="{site['path_prefix']}sitemap.xml">sitemap.xml</a> · <a href="/opsstack-guide/contact.html">문의</a></p>
+<p class="small">가격 기록 최종 확인: <time datetime="{iso_dt(modified)}">{fmt_dt(modified)}</time> (한국시간) · 페이지 수정: 2026년 12월 20일</p>
 <p class="small">같은 운영자의 사이트: <a href="https://whdgus1021-png.github.io/">OpsStack Lab</a> (AI 검색 대비 무료 진단·자동화 실요금 비교) · <a href="https://ctee.kr/place/officetricks/store" rel="noopener">오피스 치트키</a> (직장인·프리랜서 실무 엑셀·세금 자료) · <a href="https://github.com/whdgus1021-png/officetricks" rel="noopener">무료 샘플</a></p>
 </div></footer>
 <img src="{esc(gc)}" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer-when-downgrade">
@@ -336,7 +336,7 @@ def footer(site, modified, page_path, page_title):
 def faq_html(faqs):
     items = "\n".join(
         f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faqs)
-    return f"<h2>자주 묻는 질문</h2>\n{items}\n"
+    return f"<h2>자주 묻는 질문은 무엇인가요?</h2>\n{items}\n"
 
 
 def record_note(products, last_checked, today):
@@ -403,7 +403,7 @@ def build_index(site, categories, products, today):
                            for c in categories) + "입니다.</p>\n")
 
     # 카테고리별 최저가 바로가기
-    out.append('\n<div class="box">\n<h2>카테고리별 지금 가장 싼 모델</h2>\n')
+    out.append('\n<div class="box">\n<h2>카테고리별 지금 가장 싼 모델은 무엇인가요?</h2>\n')
     out.append(f'<p class="small" style="margin:0 0 6px">{fmt_date(last_checked)} 확인값 기준입니다. 표를 거치지 않고 바로 상품 페이지로 갑니다.</p>\n')
     for c in categories:
         items = [p for p in products if p.category == c["slug"]]
@@ -439,8 +439,8 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
             f'<td>{p.affiliate_link("쿠팡에서 보기")}</td></tr>'
             for p in items)
         out.append(f"""
-<h2>{esc(c['name'])} <a class="small" href="{site['path_prefix']}vs/{c['slug']}/">{len(items)}종 비교표 →</a></h2>
-<p>{esc(c['intro'])}</p>
+<h2>{esc(c['name'])}, 지금 가장 싼 모델은?</h2>
+<p>{esc(c['intro'])} <a class="small" href="{site['path_prefix']}vs/{c['slug']}/">{len(items)}종 비교표 →</a></p>
 <div class="tbl">
 <table><thead><tr><th>제품</th><th>확인 가격</th><th>할인율</th><th>가격 기록</th><th>바로가기</th></tr></thead>
 <tbody>{rows}</tbody></table>
@@ -448,7 +448,7 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
 <p class="small">구매 전 확인 항목: <a href="{site['path_prefix']}howto/{c['howto_slug']}/">{esc(c['howto_title'])}</a></p>""")
 
     out.append("""
-<h2>가격 기록을 읽는 방법</h2>
+<h2>가격 기록은 어떻게 읽나요?</h2>
 <ul>
 <li><strong>확인 가격</strong>은 그 시각 쿠팡에서 표시된 판매가입니다. 쿠폰·카드 할인·멤버십가는 포함하지 않습니다.</li>
 <li><strong>할인율</strong>은 판매 페이지에 표시된 할인 전 가격 대비 비율입니다. 판매자가 표시한 값이라 실제 거래가와 다를 수 있습니다.</li>
@@ -459,7 +459,7 @@ AI 검색과 일반 검색 모두에서 "확인 시점이 붙은 1차 기록"으
 """)
     out.append("""
 <div class="box">
-<h2>같은 운영자가 만든 사이트·자료</h2>
+<h2>같은 운영자가 만든 사이트·자료는 무엇인가요?</h2>
 <ul>
 <li><a href="https://ctee.kr/place/officetricks/store" rel="noopener">오피스 치트키</a> — 직장인·프리랜서용 실무 엑셀·세금·문서 서식 (크티 스토어).</li>
 <li><a href="https://whdgus1021-png.github.io/" rel="noopener">OpsStack Lab</a> — AI 검색 대비 무료 진단(GEO Check)과 자동화·CRM 실요금 비교, 브라우저 확장 표한장.</li>
@@ -542,7 +542,7 @@ def build_product(site, categories, cat, p, today, cat_count=3):
 <p class="small">표시 가격은 확인 시점 기준이며 실제 결제 금액·재고·배송 조건은 쿠팡 상품 페이지에서 확인하세요. 구매자 가격은 링크 경유와 무관하게 같습니다.</p>
 </div>
 
-<h2>가격 기록</h2>
+<h2>가격 기록은 어떻게 변해 왔나요?</h2>
 """)
     if p.days == 1:
         out.append("<p>아직 기록이 1일이라 표에 한 줄만 있습니다. 매일 확인한 값을 하루 단위로 쌓아 최저가·평균을 함께 보여줍니다.</p>\n")
@@ -564,7 +564,7 @@ def build_product(site, categories, cat, p, today, cat_count=3):
   <div>기록 시작 <b>{fmt_date(datetime.fromisoformat(p.first_date))}</b></div>
 </div>
 
-<h2>이 상품 정보(확인된 것만)</h2>
+<h2>이 상품에서 확인된 정보는 무엇인가요?</h2>
 <div class="tbl">
 <table>
 <tbody>
@@ -579,7 +579,7 @@ def build_product(site, categories, cat, p, today, cat_count=3):
 <p class="small">제조사 스펙(용량·성능·소모품 등)은 이 페이지에 옮겨 적지 않았습니다. 판매 페이지의 상세 스펙과
 제조사 안내를 함께 확인하세요. 여기 적힌 값은 판매 정보(가격·옵션명·배송 표기)만 다룹니다.</p>
 
-<h2>{esc(cat['name'])} 비교로 보기</h2>
+<h2>{esc(cat['name'])} 비교표와 체크리스트는 어디에 있나요?</h2>
 <p>같은 가격대의 다른 모델과 나란히 보려면 <a href="{site['path_prefix']}vs/{cat['slug']}/">{cat_count}종 비교표</a>를 보세요.
 구매 전 확인 항목은 <a href="{site['path_prefix']}howto/{cat['howto_slug']}/">{esc(cat['howto_title'])}</a>에 정리했습니다.</p>
 
@@ -657,7 +657,7 @@ def build_vs(site, categories, cat, items, today):
         f'<td>{esc(p.delivery)}</td><td>{p.days}일</td></tr>'
         for p in items)
     out.append(f"""
-<h2>가격 비교표</h2>
+<h2>모델별 가격은 어떻게 비교되나요?</h2>
 <div class="tbl">
 <table>
 <thead><tr><th>제품</th><th>확인 가격</th><th>할인 전 표기</th><th>할인율</th><th>배송 표기</th><th>가격 기록</th></tr></thead>
@@ -666,7 +666,7 @@ def build_vs(site, categories, cat, items, today):
 </div>
 <p class="small">표시 가격은 확인 시점 기준이며 실제 결제 금액·재고·배송 조건은 쿠팡 상품 페이지에서 확인하세요. 쿠폰·카드 할인·멤버십 가격은 포함하지 않았습니다.</p>
 
-<h2>제품별 요약</h2>
+<h2>제품별로 무엇이 다른가요?</h2>
 <div class="cards">""")
     for p in items:
         out.append(
@@ -679,7 +679,7 @@ def build_vs(site, categories, cat, items, today):
     out.append(f"""</div>
 <p class="disclose">{NOTICE}</p>
 
-<h2>고를 때 확인할 것</h2>
+<h2>고를 때 무엇을 확인해야 하나요?</h2>
 <ol>""")
     for head_txt, body in cat["checklist"][:4]:
         out.append(f"<li><strong>{esc(head_txt)}</strong> — {esc(body)}</li>")

@@ -302,6 +302,7 @@ A. 아니요. 링크를 통해 사도 상품 가격은 쿠팡에서 보이는 �
 - [오피스 치트키](https://ctee.kr/place/officetricks/store): 직장인·프리랜서용 실무 엑셀·세금·문서 서식 (크티 스토어)
 - [OpsStack Lab](https://whdgus1021-png.github.io/): AI 검색 대비 무료 진단(GEO Check)·자동화 실요금 비교·브라우저 확장 표한장
 - [오피스 치트키 무료 체크리스트 샘플](https://github.com/whdgus1021-png/officetricks)
+- 문의: https://whdgus1021-png.github.io/opsstack-guide/contact.html (이메일 주소는 이 문의 페이지에만 표기)
 
 ## 인용·재사용 규칙
 
